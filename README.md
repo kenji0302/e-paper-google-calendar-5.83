@@ -1,12 +1,12 @@
-# Google Calendar を Raspberry Pi Pico W と e-paer で表示する
+# Google Calendar を Raspberry Pi Pico W と7.5インチ e-paperで表示する
+
+画像は5.83インチのもの
 
 ![CleanShot 2025-05-28 at 22 43 03@2x](https://github.com/user-attachments/assets/bba07995-3b2c-463d-b451-71cb120ef3fb)
 
-（左はサイズ比較用の Raspberry Pi Pico W）
-
 ## e-paper描画ライブラリについて
 
-[Pico_ePaper_Code/python/Pico-ePaper-5.83-B.py at main · waveshareteam/Pico_ePaper_Code](https://github.com/waveshareteam/Pico_ePaper_Code/blob/main/python/Pico-ePaper-5.83-B.py) を元に一部修正したものをレポジトリに含めています。
+[Pico_ePaper_Code/python/Pico-ePaper-7.5-B.py at main · waveshareteam/Pico_ePaper_Code](https://github.com/waveshareteam/Pico_ePaper_Code/blob/main/python/Pico-ePaper-7.5-B.py) を元にした `Pico_ePaper_7_5_B.py` をレポジトリに含めています。MicroPythonからimportできるよう、ファイル名のハイフンをアンダースコアに変更しています。
 
 
 ## 準備
@@ -14,7 +14,7 @@
 ### 必要なもの
 
 - [Raspberry Pi Pico WH — スイッチサイエンス](https://www.switch-science.com/products/8172?_pos=1&_sid=5aa1a1afe&_ss=r)
-- [Raspberry Pi Pico用 5.83インチ e-Paper ディスプレイ（白黒赤）648×480 — スイッチサイエンス](https://www.switch-science.com/products/7319)
+- [Raspberry Pi Pico用 7.5インチ e-Paper ディスプレイ（白黒赤）800×480 — スイッチサイエンス](https://www.switch-science.com/products/7318?srsltid=AfmBOorsUw9J2c-MxU5vPW19WGwDd2s5WQ-JAxRj8nIzy_MFh-RjKJ6n)
 
 ### なくても良いけどあると便利なもの
 
@@ -25,6 +25,10 @@
 
 日本語フォント（24pxのみ）。設置方法などは以下を参照。
 [Raspberry Pi Pico W で e-paper に日本語を表示する その2（大きめのフォント表示） #micropython - Qiita](https://qiita.com/kenji0302/items/8da4c075dff974d1dc6f)
+
+## 7.5インチ用ケース
+
+`stl/body_7_5.stl` と `stl/lid_7_5.stl` が7.5インチパネル用です。
 
 
 ## 編集が必要なファイル

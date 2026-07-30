@@ -1,6 +1,6 @@
 import urequests, ntptime, time, machine, sys
 from cal import jst_ymd, wifi_connect, refresh_access_token, jpredtext, jpblacktext, jst_today_ymdhms_for_api, jst_ymdhms_str, jst_str_to_ymdw
-from Pico_ePaper_5_83_B import EPD_5in83_B
+from Pico_ePaper_7_5_B import EPD_7in5_B
 from mfont import mfont
 from secret import WIFI_SSID, WIFI_PASSWORD,GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, GOOGLE_CALENDAR_ID, get_google_refresh_token
 from machine import Pin
@@ -41,7 +41,7 @@ def main():
                 if error_count >= 3:
                     epd = epd_init()
                     jpredtext("ネットワークに問題が発生しました、リセットします。", 5, 10, mf, epd)
-                    epd.display(epd.buffer_black, epd.buffer_red)
+                    epd.display()
                     epd.delay_ms(2000)
                     machine.reset()
 
@@ -70,6 +70,8 @@ def main():
 
         # deepsleep1時間
         sleep_msec = 3600000
+        # エラー表示の場合にも使えるよう、トークン判定前に画面を初期化する
+        epd = epd_init()
         if access_token is None:
             jpredtext("カレンダーにアクセス出来ません。", 30, 10, mf, epd)
             jpredtext("トークンを更新してください。", 30, 35, mf, epd)
@@ -77,10 +79,9 @@ def main():
             # ymd取得
             ymd = jst_ymd()
 
-            # 画面初期化
-            epd = epd_init()
             # データ更新日表示
-            epd.imageblack.text("Updated at : " + jst_ymdhms_str(), 370, 473, 0x00)
+            updated_text = "Updated at : " + jst_ymdhms_str()
+            epd.imageblack.text(updated_text, epd.width - len(updated_text) * 8, 470, 0x00)
 
             calendar_id = "primary"
 
@@ -119,7 +120,7 @@ def main():
             else:
                 print("Failed to retrieve events:", response.status_code, response.text)
 
-        epd.display(epd.buffer_black, epd.buffer_red)
+        epd.display()
         # sys.exit()
         print("deepsleep")
         
@@ -132,10 +133,10 @@ def epd_init():
     """ePaperディスプレイを初期化して描画に備える。
 
     Returns:
-        EPD_5in83_B: 全面を白/赤でクリアしたディスプレイインスタンス。
+        EPD_7in5_B: 全面を白でクリアしたディスプレイインスタンス。
     """
-    epd = EPD_5in83_B()
-    epd.Clear(0xff, 0x00)
+    epd = EPD_7in5_B()
+    epd.Clear()
     epd.imageblack.fill(0xff)
     epd.imagered.fill(0x00)
     return epd
