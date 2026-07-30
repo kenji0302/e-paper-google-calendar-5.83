@@ -1,5 +1,7 @@
 # Google Calendar を Raspberry Pi Pico W と e-paer で表示する
 
+5.83インチ版 | [7.5インチ版](https://github.com/kenji0302/e-paper-google-calendar-5.83/tree/display-7.5inch) 
+
 ![CleanShot 2025-05-28 at 22 43 03@2x](https://github.com/user-attachments/assets/bba07995-3b2c-463d-b451-71cb120ef3fb)
 
 （左はサイズ比較用の Raspberry Pi Pico W）
