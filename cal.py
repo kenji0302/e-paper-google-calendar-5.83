@@ -58,27 +58,53 @@ def jst_str_to_ymdw(date_str):
 
     return f'{year % 100:02d}/{month:02d}/{day:02d}({weekday})'
 
-def wifi_connect(ssid, password):
+def wifi_connect(ssid, password, timeout_sec=20):
     """Wifiに接続する
 
     Args:
         ssid (string): ssid
         password (string): パスワード
+        timeout_sec (int): 接続待ちのタイムアウト秒数
+
+    Raises:
+        OSError: タイムアウトまたは接続失敗時
     """
     wlan = network.WLAN(network.STA_IF)
     wlan.active(True)
+
+    # 既に接続済みなら connect し直さない（再接続で切断されるのを防ぐ）
+    if wlan.isconnected():
+        return wlan
+
     wlan.connect(ssid, password)
     print("Connecting to WiFi")
 
-    while not wlan.isconnected():
+    for _ in range(timeout_sec):
+        if wlan.isconnected():
+            print("Connected")
+            print(f'IP Address: {wlan.ifconfig()[0]}')
+            return wlan
+        # 負のステータスは失敗確定（パスワード誤り・AP未検出・接続失敗）
+        if wlan.status() < 0:
+            break
         print(".")
         time.sleep(1)
-    print("Connected")
-    wlan_status = wlan.ifconfig()
-    print(f'IP Address: {wlan_status[0]}')
-    
-    return wlan
-    
+
+    status = wlan.status()
+    wifi_disconnect(wlan)
+    raise OSError("WiFi connect failed: status={}".format(status))
+
+
+def wifi_disconnect(wlan):
+    """Wifiを切断してチップを停止する（deepsleep前に呼ぶ）"""
+    if wlan is None:
+        return
+    try:
+        wlan.disconnect()
+        wlan.active(False)
+    except Exception as e:
+        print("WiFi disconnect error : ", e)
+
 
 def refresh_access_token(client_id, client_secret, refresh_token):
     """ oauthのアクセストークンをリフレッシュ
@@ -93,7 +119,10 @@ def refresh_access_token(client_id, client_secret, refresh_token):
     }
     
     response = urequests.post(token_url, data=ujson.dumps(payload), headers={'Content-Type': 'application/json'})
-    tokens = response.json()
+    try:
+        tokens = response.json()
+    finally:
+        response.close()
     print(tokens)
     new_access_token = tokens.get('access_token')
     return new_access_token
